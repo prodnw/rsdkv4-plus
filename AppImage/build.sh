@@ -14,8 +14,8 @@ read NAME
 printf "${RESET}\n"
 
 # make the .DirIcon symlink
-cp -f "../RSDKv4/Icons/Linux/$NAME" "./AppDir/.DirIcon"
 cp -f "../RSDKv4/Icons/Linux/$NAME" "./AppDir/RSDKv4-Decomp-Icon.svg"
+rm "./AppDir/.DirIcon"
 
 # build it
 ARCH=x86_64 ./appimagetool-x86_64.AppImage ./AppDir RSDKv4+.AppImage

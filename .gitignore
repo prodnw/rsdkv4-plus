@@ -436,6 +436,7 @@ cmake-build.bat
 AppImage/*.AppImage
 !AppImage/appimagetool*.AppImage
 AppImage/AppDir/.DirIcon
+AppImage/AppDir/RSDKv4-Decomp-Icon.svg
 AppImage/AppDir/usr/bin/*
 AppImage/usage.txt
 AppImage/cdi.svg
@@ -444,6 +445,7 @@ AppImage/S2A.svg
 
 # Icons
 RSDKv4/Icons/PC/RSDKv4 CDI Icon.ico
+RSDKv4/Icons/Linux/SCDI.svg
 RSDKv4/Icons/Switch/Essence.jpg
 RSDKv4/Icons/Switch/S1F.jpg
 RSDKv4/Icons/Switch/S2A.jpg
