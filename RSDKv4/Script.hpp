@@ -49,8 +49,8 @@ struct ScriptEngine {
     int temp[11];
     int arrayPosition[9];
     int checkResult;
-    char operandStr[0x10][0x4000];
-    char tempStr[11][0x4000];
+    char operandStr[0x10][0x400];
+    char tempStr[11][0x400];
 };
 
 enum ScriptSubs { EVENT_MAIN = 0, EVENT_DRAW = 1, EVENT_SETUP = 2 };
@@ -75,7 +75,6 @@ extern int foreachStackPos;
 
 extern ScriptEngine scriptEng;
 extern char scriptText[0x4000];
-extern char temporar[0x4010];
 
 bool ConvertStringToInteger(const char *text, int *value);
 
