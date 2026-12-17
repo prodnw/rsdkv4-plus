@@ -123,6 +123,7 @@ void MenuControl_Main(void *objPtr)
                         else if (segaIDButton->state == SEGAIDBUTTON_STATE_PRESSED) {
                             segaIDButton->state = SEGAIDBUTTON_STATE_IDLE;
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                             ShowPromoPopup(0, "MoreGames");
                         }
                         else if (keyDown[0].left || keyDown[0].right) {
@@ -226,6 +227,7 @@ void MenuControl_Main(void *objPtr)
                                 self->timer                                    = 0.0;
                                 self->state                                    = MENUCONTROL_STATE_ACTION;
                                 PlaySfxByName("Menu Select", false);
+                                PlaySfxByName("Select", false);
                             }
                             self->buttons[self->buttonID]->g = 0xFF;
                             self->stateInput                 = MENUCONTROL_STATEINPUT_CHECKTOUCH;
@@ -252,6 +254,7 @@ void MenuControl_Main(void *objPtr)
                             self->stateInput = MENUCONTROL_STATEINPUT_HANDLEDRAG;
                             self->targetButtonMovePos -= self->buttonSpacing;
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->buttonMoveVelocity = -0.01;
                             self->buttonID++;
                             if (self->buttonID >= self->buttonCount)
@@ -261,6 +264,7 @@ void MenuControl_Main(void *objPtr)
                             self->stateInput = MENUCONTROL_STATEINPUT_HANDLEDRAG;
                             self->targetButtonMovePos += self->buttonSpacing;
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->buttonMoveVelocity = 0.01;
                             self->buttonID--;
                             if (self->buttonID > self->buttonCount)
@@ -272,6 +276,7 @@ void MenuControl_Main(void *objPtr)
                             self->timer                                    = 0.0;
                             self->state                                    = MENUCONTROL_STATE_ACTION;
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                         }
 
                         for (int i = 0; i < self->buttonCount; ++i) {
@@ -328,14 +333,49 @@ void MenuControl_Main(void *objPtr)
                         CREATE_ENTITY(SaveSelect);
                         break;
 
-                    case BUTTON_TIMEATTACK:
-                        self->state                  = MENUCONTROL_STATE_ENTERSUBMENU;
-                        self->autoButtonMoveVelocity = 0.0;
-                        button->g                    = 0xFF;
-                        button->labelPtr->state      = TEXTLABEL_STATE_NONE;
-                        self->backButton->visible    = true;
-                        CREATE_ENTITY(TimeAttack);
+                    case BUTTON_TIMEATTACK: {
+                        int id = GetSceneID(STAGELIST_PRESENTATION, "TIME ATTACK");
+                        if (id == -1) {
+                            // Native time attack menu
+                            self->state                  = MENUCONTROL_STATE_ENTERSUBMENU;
+                            self->autoButtonMoveVelocity = 0.0;
+                            button->g                    = 0xFF;
+                            button->labelPtr->state      = TEXTLABEL_STATE_NONE;
+                            self->backButton->visible    = true;
+                            CREATE_ENTITY(TimeAttack);
+                        } else {
+                            // Stage time attack menu
+                            self->state             = MENUCONTROL_STATE_MAIN;
+                            button->labelPtr->state = TEXTLABEL_STATE_IDLE;
+                            
+                            // Reset some variables
+                            SetGlobalVariableByName("options.gameMode", 2);
+                            SetGlobalVariableByName("options.saveSlot", 0);
+                            SetGlobalVariableByName("player.lives", 1);
+                            SetGlobalVariableByName("player.score", 0);
+                            SetGlobalVariableByName("player.scoreBonus", 50000);
+                            SetGlobalVariableByName("specialStage.listPos", 0);
+                            SetGlobalVariableByName("specialStage.emeralds", 0);
+                            SetGlobalVariableByName("specialStage.timeStones", 0);
+                            SetGlobalVariableByName("specialStage.nextZone", 0);
+                            SetGlobalVariableByName("timeAttack.round", 0xFFFFFFFF); 
+                            SetGlobalVariableByName("timeAttack.result", 0);
+                            SetGlobalVariableByName("timeAttack.zone", 0);
+                            SetGlobalVariableByName("lampPostID", 0);
+                            SetGlobalVariableByName("starPostID", 0);
+                            SetGlobalVariableByName("goodFuture.list", 0);
+                            SetGlobalVariableByName("metalSonic.list", 0);
+                            
+                            // Workaround for the framebuffer retaining junk data
+                            DrawRectangle(0, 0, SCREEN_XSIZE, SCREEN_YSIZE, 0, 0, 0, 0xFF);
+                            
+                            // Then fade into the menu!
+                            BackupNativeObjects();
+                            InitStartingStage(STAGELIST_PRESENTATION, id, playerListPos);
+                            CREATE_ENTITY(FadeScreen);
+                        }
                         break;
+                    }
 
                     case BUTTON_MULTIPLAYER:
                         self->state             = MENUCONTROL_STATE_MAIN;

@@ -173,6 +173,7 @@ void SettingsScreen_Main(void *objPtr)
                 if (touches <= 0) {
                     if (keyPress[0].up) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->selected--;
                         if ((Engine.gameType != GAME_SONIC1 || self->isPauseMenu) && self->selected == SETTINGSSCREEN_SEL_SPINDASH)
                             self->selected = SETTINGSSCREEN_SEL_SFXVOL;
@@ -181,6 +182,7 @@ void SettingsScreen_Main(void *objPtr)
                     }
                     if (keyPress[0].down) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->selected++;
                         if ((Engine.gameType != GAME_SONIC1 || self->isPauseMenu) && self->selected == SETTINGSSCREEN_SEL_SPINDASH)
                             self->selected = SETTINGSSCREEN_SEL_REGION;
@@ -195,6 +197,7 @@ void SettingsScreen_Main(void *objPtr)
                             self->buttons[SETTINGSSCREEN_BTN_MUSDOWN]->state = keyDown[0].right == true;
                             if (keyPress[0].left) {
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 if (saveGame->musVolume > 0)
                                     saveGame->musVolume -= (MAX_VOLUME / 5);
                                 SetGameVolumes(saveGame->musVolume, saveGame->sfxVolume, saveGame->voiceVolume);
@@ -203,6 +206,7 @@ void SettingsScreen_Main(void *objPtr)
                             }
                             else if (keyPress[0].right) {
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 if (saveGame->musVolume < MAX_VOLUME)
                                     saveGame->musVolume += (MAX_VOLUME / 5);
                                 if (!musicEnabled) {
@@ -218,12 +222,14 @@ void SettingsScreen_Main(void *objPtr)
                             self->buttons[SETTINGSSCREEN_BTN_SFXDOWN]->state = keyDown[0].right == true;
                             if (keyPress[0].left) {
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 if (saveGame->sfxVolume > 0)
                                     saveGame->sfxVolume -= (MAX_VOLUME / 5);
                                 SetGameVolumes(saveGame->musVolume, saveGame->sfxVolume, saveGame->voiceVolume);
                             }
                             else if (keyPress[0].right) {
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 if (saveGame->sfxVolume < MAX_VOLUME)
                                     saveGame->sfxVolume += (MAX_VOLUME / 5);
                                 SetGameVolumes(saveGame->musVolume, saveGame->sfxVolume, saveGame->voiceVolume);
@@ -236,6 +242,7 @@ void SettingsScreen_Main(void *objPtr)
                                 self->buttons[SETTINGSSCREEN_BTN_SDOFF]->state = PUSHBUTTON_STATE_SELECTED;
                             if (keyPress[0].left || keyPress[0].right) {
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 if (saveGame->spindashEnabled) {
                                     self->buttons[SETTINGSSCREEN_BTN_SDON]->state            = PUSHBUTTON_STATE_UNSELECTED;
                                     self->buttons[SETTINGSSCREEN_BTN_SDOFF]->state           = PUSHBUTTON_STATE_SELECTED;
@@ -260,11 +267,13 @@ void SettingsScreen_Main(void *objPtr)
                             if (keyPress[0].left || keyPress[0].right) {
                                 if (keyPress[0].left) {
                                     PlaySfxByName("Menu Move", false);
+                                    PlaySfxByName("Menu Button", false);
                                     if (saveGame->boxRegion - 1 >= 0)
                                         saveGame->boxRegion--;
                                 }
                                 else {
                                     PlaySfxByName("Menu Move", false);
+                                    PlaySfxByName("Menu Button", false);
                                     if (saveGame->boxRegion + 1 < 3)
                                         saveGame->boxRegion++;
                                 }
@@ -284,6 +293,7 @@ void SettingsScreen_Main(void *objPtr)
                             self->buttons[SETTINGSSCREEN_BTN_CTRLS]->state = PUSHBUTTON_STATE_SELECTED;
                             if (keyPress[0].start || keyPress[0].A) {
                                 PlaySfxByName("Menu Select", false);
+                                PlaySfxByName("Select", false);
                                 self->buttons[SETTINGSSCREEN_BTN_CTRLS]->state = PUSHBUTTON_STATE_FLASHING;
                                 self->state                                    = SETTINGSSCREEN_STATE_ENTERCTRLS;
                             }
@@ -305,6 +315,7 @@ void SettingsScreen_Main(void *objPtr)
                 if (touches <= 0) {
                     if (self->buttons[SETTINGSSCREEN_BTN_MUSUP]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_MUSUP]->state = PUSHBUTTON_STATE_UNSELECTED;
                         if (saveGame->musVolume > 0) {
                             saveGame->musVolume -= (MAX_VOLUME / 5);
@@ -316,6 +327,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_MUSDOWN]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_MUSDOWN]->state = PUSHBUTTON_STATE_UNSELECTED;
                         if (saveGame->musVolume < MAX_VOLUME) {
                             saveGame->musVolume += (MAX_VOLUME / 5);
@@ -329,6 +341,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_SFXUP]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_SFXUP]->state = PUSHBUTTON_STATE_UNSELECTED;
                         sfxVolume                                      = saveGame->sfxVolume;
                         if (sfxVolume > 0) {
@@ -340,6 +353,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_SFXDOWN]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_SFXDOWN]->state = PUSHBUTTON_STATE_UNSELECTED;
                         sfxVolume                                        = saveGame->sfxVolume;
                         if (sfxVolume < MAX_VOLUME) {
@@ -351,6 +365,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_SDON]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         saveGame->spindashEnabled                                = true;
                         self->buttons[SETTINGSSCREEN_BTN_SDON]->state            = PUSHBUTTON_STATE_UNSELECTED;
                         self->buttons[SETTINGSSCREEN_BTN_SDON]->bgColor          = 0x00A048;
@@ -361,6 +376,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_SDOFF]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         saveGame->spindashEnabled                                = false;
                         self->buttons[SETTINGSSCREEN_BTN_SDOFF]->state           = PUSHBUTTON_STATE_UNSELECTED;
                         self->buttons[SETTINGSSCREEN_BTN_SDON]->bgColor          = 0x006020;
@@ -371,6 +387,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_JP]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_JP]->state           = PUSHBUTTON_STATE_UNSELECTED;
                         self->buttons[SETTINGSSCREEN_BTN_JP]->bgColor         = 0x00A048;
                         self->buttons[SETTINGSSCREEN_BTN_JP]->bgColorSelected = 0x00C060;
@@ -383,6 +400,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_US]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_US]->state           = PUSHBUTTON_STATE_UNSELECTED;
                         self->buttons[SETTINGSSCREEN_BTN_JP]->bgColor         = 0x006020;
                         self->buttons[SETTINGSSCREEN_BTN_JP]->bgColorSelected = 0x00C060;
@@ -395,6 +413,7 @@ void SettingsScreen_Main(void *objPtr)
 
                     if (self->buttons[SETTINGSSCREEN_BTN_EU]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->buttons[SETTINGSSCREEN_BTN_EU]->state           = PUSHBUTTON_STATE_UNSELECTED;
                         self->buttons[SETTINGSSCREEN_BTN_JP]->bgColor         = 0x006020;
                         self->buttons[SETTINGSSCREEN_BTN_JP]->bgColorSelected = 0x00C060;
@@ -406,6 +425,7 @@ void SettingsScreen_Main(void *objPtr)
                     }
                     if (self->buttons[SETTINGSSCREEN_BTN_CTRLS]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[SETTINGSSCREEN_BTN_CTRLS]->state = PUSHBUTTON_STATE_FLASHING;
                         self->state                                    = SETTINGSSCREEN_STATE_ENTERCTRLS;
                     }

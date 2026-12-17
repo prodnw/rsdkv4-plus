@@ -202,10 +202,12 @@ void RecordsScreen_Main(void *objPtr)
                     if (self->buttons[RECORDSSCREEN_BUTTON_PLAY]->state == PUSHBUTTON_STATE_SELECTED) {
                         self->state = RECORDSSCREEN_STATE_LOADSTAGE;
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[RECORDSSCREEN_BUTTON_PLAY]->state = PUSHBUTTON_STATE_FLASHING;
                     }
                     if (self->actCount > 1 && self->buttons[RECORDSSCREEN_BUTTON_NEXTACT]->state == PUSHBUTTON_STATE_SELECTED) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->state                                        = RECORDSSCREEN_STATE_FLIP;
                         self->flipRight                                    = false;
                         self->actID                                        = (self->actID + 1) % self->actCount;
@@ -231,6 +233,7 @@ void RecordsScreen_Main(void *objPtr)
                     if (self->selectionEnabled) {
                         if (self->lastTouchX - touchXF[0] > 16.0f) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->state            = RECORDSSCREEN_STATE_FLIP;
                             self->flipRight        = false;
                             self->selectionEnabled = false;
@@ -238,6 +241,7 @@ void RecordsScreen_Main(void *objPtr)
                         }
                         else if (self->lastTouchX - touchXF[0] < -16.0f) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             if (--self->actID < 0)
                                 self->actID = self->actCount - 1;
                             self->state            = RECORDSSCREEN_STATE_FLIP;
@@ -257,6 +261,7 @@ void RecordsScreen_Main(void *objPtr)
                 if (touches <= 0) {
                     if (self->prevActPressed) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         if (--self->actID < 0)
                             self->actID = self->actCount - 1;
                         self->state          = RECORDSSCREEN_STATE_FLIP;
@@ -265,6 +270,7 @@ void RecordsScreen_Main(void *objPtr)
                     }
                     if (self->nextActPressed) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->state          = RECORDSSCREEN_STATE_FLIP;
                         self->nextActPressed = false;
                         self->flipRight      = false;
@@ -314,10 +320,12 @@ void RecordsScreen_Main(void *objPtr)
                     if (self->actCount > 1) {
                         if (keyPress[0].left) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->selectedButton--;
                             if (self->selectedButton < 0) {
                                 self->selectedButton = 1;
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 if (--self->actID < 0)
                                     self->actID = self->actCount - 1;
                                 self->state     = RECORDSSCREEN_STATE_FLIP;
@@ -326,10 +334,12 @@ void RecordsScreen_Main(void *objPtr)
                         }
                         else if (keyPress[0].right) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->selectedButton++;
                             if (self->selectedButton >= 2) {
                                 self->selectedButton = 0;
                                 PlaySfxByName("Menu Move", false);
+                                PlaySfxByName("Menu Button", false);
                                 self->state     = RECORDSSCREEN_STATE_FLIP;
                                 self->flipRight = false;
                                 self->actID     = (self->actID + 1) % self->actCount;
@@ -345,6 +355,7 @@ void RecordsScreen_Main(void *objPtr)
                     if (keyPress[0].start || keyPress[0].A) {
                         if (self->selectedButton) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->state     = RECORDSSCREEN_STATE_FLIP;
                             self->flipRight = 0;
                             self->actID     = (self->actID + 1) % self->actCount;
@@ -352,6 +363,7 @@ void RecordsScreen_Main(void *objPtr)
                         else {
                             self->state = RECORDSSCREEN_STATE_LOADSTAGE;
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                             self->buttons[RECORDSSCREEN_BUTTON_PLAY]->state = PUSHBUTTON_STATE_FLASHING;
                         }
                     }

@@ -83,12 +83,14 @@ void DialogPanel_Main(void *objPtr)
                         self->buttonSelected = 0;
                         self->state          = DIALOGPANEL_STATE_ACTION;
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[0]->state = PUSHBUTTON_STATE_FLASHING;
                     }
                     if (self->buttonCount == DLGTYPE_YESNO && self->buttons[1]->state == 1) {
                         self->buttonSelected = 1;
                         self->state          = DIALOGPANEL_STATE_ACTION;
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[1]->state = PUSHBUTTON_STATE_FLASHING;
                     }
                 }
@@ -121,17 +123,20 @@ void DialogPanel_Main(void *objPtr)
                 if (keyPress[0].start || keyPress[0].A) {
                     self->state = DIALOGPANEL_STATE_ACTION;
                     PlaySfxByName("Menu Select", false);
+                    PlaySfxByName("Select", false);
                     self->buttons[self->buttonSelected]->state = 2;
                 }
             }
             else {
                 if (keyPress[0].left) {
                     PlaySfxByName("Menu Move", false);
+                    PlaySfxByName("Menu Button", false);
                     if (--self->buttonSelected < 0)
                         self->buttonSelected = 1;
                 }
                 if (keyPress[0].right) {
                     PlaySfxByName("Menu Move", false);
+                    PlaySfxByName("Menu Button", false);
                     if (++self->buttonSelected > 1)
                         self->buttonSelected = 0;
                 }
@@ -142,6 +147,7 @@ void DialogPanel_Main(void *objPtr)
                 if (keyPress[0].start || keyPress[0].A) {
                     self->state = DIALOGPANEL_STATE_ACTION;
                     PlaySfxByName("Menu Select", false);
+                    PlaySfxByName("Select", false);
                     self->buttons[self->buttonSelected]->state = 2;
                 }
             }
