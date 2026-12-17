@@ -1772,30 +1772,49 @@ void TakeScreenshot()
     int dirResult = mkdir(directory, 0777);
 #endif
 
-#if RETRO_USING_SDL2
-    // Get the size of the current window
-    SDL_Renderer *renderer = SDL_GetRenderer(Engine.window);
-    int width;
-    int height;
-    SDL_GetRendererOutputSize(renderer, &width, &height);
-
-    // Read the pixels on the window
-    SDL_Surface *screenshot = SDL_CreateRGBSurface(0, width, height, 32, 0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000);
-    SDL_RenderReadPixels(renderer, NULL, screenshot->format->format, screenshot->pixels, screenshot->pitch);
-
-    // Get current time
-    time_t now = time(nullptr);
-    tm *localTime = localtime(&now);
-    char timestamp[32];
-    strftime(timestamp, sizeof(timestamp), "%Y-%m-%d_%H-%M-%S", localTime);
-
-    // Set-up the file itself along with the directory and name
+    // Find the first available screenshot ID (from 1 to 99999)
+    int screenshotID = 0;
     char filename[560];
-    snprintf(filename, sizeof(filename), "%s/%s.bmp", directory, timestamp);
+    for (int id = 1; id <= 99999; ++id) {
+        snprintf(filename, sizeof(filename), "%s/Screenshot_%05d.bmp", directory, id);
 
-    // Take the screenshot!
-    SDL_SaveBMP(screenshot, filename);
+        FILE *existingFile = fopen(filename, "rb");
+        if (!existingFile) {
+            screenshotID = id;
+            break;
+        }
+        fclose(existingFile);
+    }
 
-    SDL_FreeSurface(screenshot);
+    if (!screenshotID)
+        return;
+
+#if RETRO_USING_SDL2
+    // Read the renderer
+    if (Engine.frameBuffer) {
+        SDL_Surface *screenshot = SDL_CreateRGBSurface(0, SCREEN_XSIZE, SCREEN_YSIZE, 32, 0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000);
+
+        if (screenshot) {
+            uint *pixels = (uint *)screenshot->pixels;
+            int pixelPitch = screenshot->pitch / sizeof(uint);
+
+            for (int y = 0; y < SCREEN_YSIZE; ++y) {
+                for (int x = 0; x < SCREEN_XSIZE; ++x) {
+                    ushort pixel = Engine.frameBuffer[x + y * GFX_LINESIZE];
+
+                    byte r = (pixel >> 11) & 0x1F;
+                    byte g = (pixel >> 5) & 0x3F;
+                    byte b = pixel & 0x1F;
+
+                    pixels[x + y * pixelPitch] = 0xFF000000 | (uint(r << 3) << 16) | (uint(g << 2) << 8) | uint(b << 3);
+                }
+            }
+
+            // Take the screenshot!
+            SDL_SaveBMP(screenshot, filename);
+
+            SDL_FreeSurface(screenshot);
+        }
+    }
 #endif
 }
