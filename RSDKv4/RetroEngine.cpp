@@ -242,7 +242,7 @@ bool ProcessEvents()
                                 activeStageList--;
 
                                 if (activeStageList < 0) {
-                                    activeStageList = 3;
+                                    activeStageList = STAGELIST_MAX - 1;
                                 }
                                 stageListPosition = stageListCount[activeStageList] - 1;
                             }
@@ -267,7 +267,7 @@ bool ProcessEvents()
 
                                 stageListPosition = 0;
 
-                                if (activeStageList >= 4) {
+                                if (activeStageList >= STAGELIST_MAX) {
                                     activeStageList = 0;
                                 }
                             }
