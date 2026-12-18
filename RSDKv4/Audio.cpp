@@ -968,31 +968,32 @@ void LoadSfx(char *filePath, byte sfxID)
 void PlaySfx(int sfx, bool loop)
 {
     LockAudioDevice();
+
     int sfxChannelID = -1;
-	
-	//check for same sfx already playing
+
+    // Check if the sfx is already playing on a channel
     for (int c = 0; c < CHANNEL_COUNT; ++c) {
         if (sfxChannels[c].sfxID == sfx) {
             sfxChannelID = c;
             break;
         }
     }
-	
-	//if we couldn't find one, look for an unused channel
-	if (sfxChannelID == -1) {
-		for (int c = 0; c < CHANNEL_COUNT; ++c) {
-			if (sfxChannels[c].sfxID == -1) {
-				sfxChannelID = c;
-				break;
-			}
-		}
-	}
-	
-	//no slot found, abandon sfx
-	if (sfxChannelID == -1) {		
-		UnlockAudioDevice();
-		return;
-	}	
+
+    // If we couldn't find one, look for an unused channel
+    if (sfxChannelID == -1) {
+        for (int c = 0; c < CHANNEL_COUNT; ++c) {
+            if (sfxChannels[c].sfxID == -1) {
+                sfxChannelID = c;
+                break;
+            }
+        }
+    }
+
+    // No slot found, abandon sfx
+    if (sfxChannelID == -1) {
+        UnlockAudioDevice();
+        return;
+    }
 
     ChannelInfo *sfxInfo  = &sfxChannels[sfxChannelID];
     sfxInfo->sfxID        = sfx;
@@ -1003,36 +1004,37 @@ void PlaySfx(int sfx, bool loop)
     sfxInfo->pan          = 0;
     sfxInfo->isVoice      = false;
     sfxInfo->pitch        = 100;
+
     UnlockAudioDevice();
 }
 void PlayVoice(int sfx, bool loop)
 {
     LockAudioDevice();
     int sfxChannelID = -1;
-	
-	//check for same sfx already playing
+
+    // Check if the sfx is already playing on a channel
     for (int c = 0; c < CHANNEL_COUNT; ++c) {
         if (sfxChannels[c].sfxID == sfx) {
             sfxChannelID = c;
             break;
         }
     }
-	
-	//if we couldn't find one, look for an unused channel
-	if (sfxChannelID == -1) {
-		for (int c = 0; c < CHANNEL_COUNT; ++c) {
-			if (sfxChannels[c].sfxID == -1) {
-				sfxChannelID = c;
-				break;
-			}
-		}
-	}
-	
-	//no slot found, abandon sfx
-	if (sfxChannelID == -1) {		
-		UnlockAudioDevice();
-		return;
-	}	
+
+    // If we couldn't find one, look for an unused channel
+    if (sfxChannelID == -1) {
+        for (int c = 0; c < CHANNEL_COUNT; ++c) {
+            if (sfxChannels[c].sfxID == -1) {
+                sfxChannelID = c;
+                break;
+            }
+        }
+    }
+
+    // No slot found, abandon sfx
+    if (sfxChannelID == -1) {
+        UnlockAudioDevice();
+        return;
+    }
 
     ChannelInfo *sfxInfo  = &sfxChannels[sfxChannelID];
     sfxInfo->sfxID        = sfx;

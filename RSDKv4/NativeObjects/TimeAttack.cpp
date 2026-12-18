@@ -274,7 +274,7 @@ void TimeAttack_Create(void *objPtr)
         self->zoneButtons[7]->unlocked = false;
         if (zone > (timeAttack_ActCount * 6) + 1) { // if listPos == complete
             if (zone < 0x80){
-                self->zoneButtons[6]->unlocked = true;
+                self->zoneButtons[7]->unlocked = true;
             }
         }
     }
