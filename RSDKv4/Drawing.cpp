@@ -538,7 +538,7 @@ void FlipScreen()
     else {
         // Apply dimming
         if (Engine.gameMode == ENGINE_VIDEOWAIT) {
-            SDL_SetRenderDrawColor(Engine.renderer, 0, 0, 0, 0xFF - (dimAmount * 0xFF));
+            SDL_SetRenderDrawColor(Engine.renderer, 0, 0, 0, fadeMode);
             SDL_RenderFillRect(Engine.renderer, NULL);
         }
         else {
