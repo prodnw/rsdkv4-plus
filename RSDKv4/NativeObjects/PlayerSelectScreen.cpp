@@ -13,20 +13,57 @@ void PlayerSelectScreen_Create(void *objPtr)
     self->labelPtr->z               = 16.0;
     self->labelPtr->state           = TEXTLABEL_STATE_IDLE;
     SetStringToFont(self->labelPtr->text, strPlayerSelect, FONT_HEADING);
-
-    SetStringToFont(self->textSonic, strSonic, FONT_TEXT);
-
-    self->sonicX = (GetTextWidth(self->textSonic, FONT_TEXT, 0.2) * -0.5) - 88.0;
-
-    SetStringToFont(self->textTails, strTails, FONT_TEXT);
-    self->tailsX = GetTextWidth(self->textTails, FONT_TEXT, 0.2) * -0.5;
-
-    SetStringToFont(self->textKnux, strKnuckles, FONT_TEXT);
-    self->knuxX = (GetTextWidth(self->textKnux, FONT_TEXT, 0.2) * -0.5) + 88.0;
-
+    
+    // Sonic
+    {
+        if (playerCount >= 3)
+            self->sonicX = -88.0;
+        else if (playerCount >= 2)
+            self->sonicX = -60.0;
+        else
+            self->sonicX = 0.0;
+        
+        if (playerCount >= 3)
+            self->sonicY = 28.0;
+        else
+            self->sonicY = 0.0;
+        
+        SetStringToFont(self->textSonic, strSonic, FONT_TEXT);
+        self->sonicTextX = GetTextWidth(self->textSonic, FONT_TEXT, 0.2) * -0.5;
+    }
+    
+    // Tails
+    {
+        if (playerCount >= 3)
+            self->tailsX = 0.0;
+        else
+            self->tailsX = 60.0;
+        
+        if (playerCount >= 3)
+            self->tailsY = -12.0;
+        else
+            self->tailsY = 0.0;
+        
+        SetStringToFont(self->textTails, strTails, FONT_TEXT);
+        self->tailsTextX = GetTextWidth(self->textTails, FONT_TEXT, 0.2) * -0.5;
+    }
+    
+    // Knuckles
+    {
+        self->knuxX = 88.0;
+        self->knuxY = 28.0;
+        
+        SetStringToFont(self->textKnux, strKnuckles, FONT_TEXT);
+        self->knuxTextX = GetTextWidth(self->textKnux, FONT_TEXT, 0.2) * -0.5;
+    }
+    
+    // funny bug
+    if (Engine.gameType == GAME_SONICCD)
+        self->tailsTextX = self->knuxTextX;
+    
     self->meshPanel = LoadMesh("Data/Game/Models/Panel.bin", 255);
     SetMeshVertexColors(self->meshPanel, 0, 0, 0, 0xC0);
-
+    
     self->textureArrows    = LoadTexture("Data/Game/Menu/ArrowButtons.png", TEXFMT_RGBA4444);
     self->texturePlayerSel = LoadTexture("Data/Game/Menu/PlayerSelect.png", TEXFMT_RGBA8888);
     self->backPressed      = false;
@@ -78,28 +115,47 @@ void PlayerSelectScreen_Main(void *objPtr)
                 }
                 else {
                     if (keyPress[0].left) {
-                        if (saveGame->knuxUnlocked) {
+                        --self->playerID;
+                        
+                        // Skip Sonic & Tails in CD18
+                        if (self->playerID == SAVESEL_ST && !(playerCount >= 4))
+                            --self->playerID;
+                        
+                        if (saveGame->knuxUnlocked && (playerCount >= 3)) {
                             PlaySfxByName("Menu Move", false);
-                            if (--self->playerID < SAVESEL_SONIC)
+                            PlaySfxByName("Menu Button", false);
+                            if (self->playerID < SAVESEL_SONIC)
                                 self->playerID = SAVESEL_KNUX;
                         }
-                        else if (saveGame->tailsUnlocked) {
+                        else if (saveGame->tailsUnlocked && (playerCount >= 2)) {
                             PlaySfxByName("Menu Move", false);
-                            if (--self->playerID > SAVESEL_SONIC)
+                            PlaySfxByName("Menu Button", false);
+                            if (self->playerID < SAVESEL_SONIC)
                                 self->playerID = SAVESEL_TAILS;
+                        }
+                        else {
+                            self->playerID = SAVESEL_SONIC;
                         }
                     }
                     else if (keyPress[0].right) {
-                        if (saveGame->knuxUnlocked) {
+                        ++self->playerID;
+                        
+                        // Skip Sonic & Tails in CD18
+                        if (self->playerID == SAVESEL_ST && !(playerCount >= 4))
+                            ++self->playerID;
+                        
+                        if (saveGame->knuxUnlocked && (playerCount >= 3)) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
 
-                            if (++self->playerID > SAVESEL_KNUX)
+                            if (self->playerID > SAVESEL_KNUX)
                                 self->playerID = SAVESEL_SONIC;
                         }
-                        else if (saveGame->tailsUnlocked) {
+                        else if (saveGame->tailsUnlocked && (playerCount >= 2)) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
 
-                            if (++self->playerID > SAVESEL_TAILS)
+                            if (self->playerID > SAVESEL_TAILS)
                                 self->playerID = SAVESEL_SONIC;
                         }
                         else {
@@ -108,6 +164,7 @@ void PlayerSelectScreen_Main(void *objPtr)
                     }
                     if (keyPress[0].start || keyPress[0].A) {
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         StopMusic(true);
                         self->state = PLAYERSELECTSCREEN_STATE_ACTION;
                     }
@@ -120,22 +177,24 @@ void PlayerSelectScreen_Main(void *objPtr)
             }
             else {
                 if (touches > 0) {
-                    if (CheckTouchRect(-88.0, 24.0, 40.0, 40.0) < 0) {
+                    if (CheckTouchRect(self->sonicX, self->sonicY, 40.0, 40.0) < 0) {
                         if (self->playerID == SAVESEL_SONIC)
                             self->playerID = SAVESEL_NONE;
                     }
                     else {
                         self->playerID = SAVESEL_SONIC;
                     }
-                    if (saveGame->tailsUnlocked) {
-                        if (CheckTouchRect(-84.0, -64.0, 16.0, 16.0) < 0) {
-                            if (self->playerID == SAVESEL_ST)
-                                self->playerID = SAVESEL_SONIC;
+                    if (saveGame->tailsUnlocked && (playerCount >= 2)) {
+                        if (playerCount >= 4) {
+                            if (CheckTouchRect(-84.0, -64.0, 16.0, 16.0) < 0) {
+                                if (self->playerID == SAVESEL_ST)
+                                    self->playerID = SAVESEL_SONIC;
+                            }
+                            else {
+                                self->playerID = SAVESEL_ST;
+                            }
                         }
-                        else {
-                            self->playerID = SAVESEL_ST;
-                        }
-                        if (CheckTouchRect(0.0, -16.0, 40.0, 40.0) < 0) {
+                        if (CheckTouchRect(self->tailsX, self->tailsY, 40.0, 40.0) < 0) {
                             if (self->playerID == SAVESEL_TAILS)
                                 self->playerID = SAVESEL_NONE;
                         }
@@ -143,8 +202,8 @@ void PlayerSelectScreen_Main(void *objPtr)
                             self->playerID = SAVESEL_TAILS;
                         }
                     }
-                    if (saveGame->knuxUnlocked) {
-                        if (CheckTouchRect(88.0, 24.0, 40.0, 40.0) < 0) {
+                    if (saveGame->knuxUnlocked && (playerCount >= 3)) {
+                        if (CheckTouchRect(self->knuxX, self->knuxY, 40.0, 40.0) < 0) {
                             if (self->playerID == SAVESEL_KNUX)
                                 self->playerID = SAVESEL_NONE;
                         }
@@ -161,6 +220,7 @@ void PlayerSelectScreen_Main(void *objPtr)
                 else {
                     if (self->playerID > 0) {
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         StopMusic(true);
                         self->state = PLAYERSELECTSCREEN_STATE_ACTION;
                     }
@@ -270,114 +330,147 @@ void PlayerSelectScreen_Main(void *objPtr)
 
         default: break;
     }
-
-    RenderMesh(self->meshPanel, MESH_COLORS, false);
-    if ((self->playerID == SAVESEL_SONIC || self->playerID == SAVESEL_ST) && self->flag) {
-        SetRenderVertexColor(255, 192, 0);
-        if (self->playerID == SAVESEL_SONIC && usePhysicalControls) {
-            RenderImage(-88.0, 28.0, 8.0, 0.325, 0.325, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
+    
+    
+    // Sonic
+    {
+        // BG Circle
+        RenderMesh(self->meshPanel, MESH_COLORS, false);
+        if ((self->playerID == SAVESEL_SONIC || self->playerID == SAVESEL_ST) && self->flag) {
+            SetRenderVertexColor(255, 192, 0);
+            
+            // Scale it up slightly if selected without touch controls
+            if (self->playerID == SAVESEL_SONIC && usePhysicalControls) {
+                RenderImage(self->sonicX, self->sonicY, 8.0, 0.325, 0.325, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
+            }
+            else {
+                RenderImage(self->sonicX, self->sonicY, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
+            }
         }
         else {
-            RenderImage(-88.0, 28.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
+            SetRenderVertexColor(255, 255, 0);
+            RenderImage(self->sonicX, self->sonicY, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
         }
-    }
-    else {
-        SetRenderVertexColor(255, 255, 0);
-        RenderImage(-88.0, 28.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
-    }
-
-    SetRenderVertexColor(255, 255, 255);
-    RenderImage(-88.0, 32.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 0.0, 0.0, 255, self->texturePlayerSel);
-    if ((self->playerID == SAVESEL_TAILS || self->playerID == SAVESEL_ST) && self->flag) {
-        SetRenderVertexColor(0, 96, 0xFF);
-    }
-    else {
-        SetRenderVertexColor(0, 0x80, 0xFF);
-        RenderImage(0.0, -12.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
-    }
-    if (self->playerID == SAVESEL_TAILS && usePhysicalControls) {
-        RenderImage(0.0, -12.0, 8.0, 0.325, 0.325, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
-    }
-    else {
-        RenderImage(0.0, -12.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
-    }
-
-    if (saveGame->tailsUnlocked)
+        
+        // Character Image
         SetRenderVertexColor(255, 255, 255);
-    else
-        SetRenderVertexColor(0, 0, 0);
-    RenderImage(0.0, -8.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 0.0, 255, self->texturePlayerSel);
-    if (self->playerID == SAVESEL_KNUX && self->flag) {
-        SetRenderVertexColor(0, 128, 0);
-        if (usePhysicalControls) {
-            RenderImage(88.0, 28.0, 8.0, 0.325, 0.325, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+        RenderImage(self->sonicX, self->sonicY + 4.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 0.0, 0.0, 255, self->texturePlayerSel);
+        
+        // Text
+        if ((self->playerID == SAVESEL_SONIC || self->playerID == SAVESEL_ST) && self->flag)
+            SetRenderVertexColor(0xFF, 0xFF, 0x40);
+        else
+            SetRenderVertexColor(0xFF, 0xFF, 0xFF);
+        RenderText(self->textSonic, FONT_TEXT, self->sonicX + self->sonicTextX, self->sonicY - 52.0, 8.0, 0.2, 255);
+    }
+    
+    
+    // Tails
+    if (playerCount >= 2) {
+        // BG Circle
+        if ((self->playerID == SAVESEL_TAILS || self->playerID == SAVESEL_ST) && self->flag) {
+            SetRenderVertexColor(0, 96, 0xFF);
         }
         else {
-            RenderImage(88.0, 28.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+            SetRenderVertexColor(0, 0x80, 0xFF);
+            RenderImage(self->tailsX, self->tailsY, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 255, self->texturePlayerSel);
         }
+        if (self->playerID == SAVESEL_TAILS && usePhysicalControls) {
+            RenderImage(self->tailsX, self->tailsY, 8.0, 0.325, 0.325, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+        }
+        else {
+            RenderImage(self->tailsX, self->tailsY, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+        }
+        
+        // Character Image
+        if (saveGame->tailsUnlocked)
+            SetRenderVertexColor(255, 255, 255);
+        else
+            SetRenderVertexColor(0, 0, 0);
+        RenderImage(self->tailsX, self->tailsY + 4.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 0.0, 255, self->texturePlayerSel);
+        
+        // Text
+        if (saveGame->tailsUnlocked && (playerCount >= 2)) {
+            if ((self->playerID == SAVESEL_TAILS || self->playerID == SAVESEL_ST) && self->flag)
+                SetRenderVertexColor(0xFF, 0xFF, 0x40);
+            else
+                SetRenderVertexColor(0xFF, 0xFF, 0xFF);
+        }
+        else {
+            SetRenderVertexColor(0xA0, 0xA0, 0xA0);
+        }
+        RenderText(self->textTails, FONT_TEXT, self->tailsX + self->tailsTextX, self->tailsY - 52.0, 8.0, 0.2, 0xFF);
     }
-    else {
-        SetRenderVertexColor(0, 144, 0);
-        RenderImage(88.0, 28.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+    
+    
+    // Knuckles
+    if (playerCount >= 3) {
+        // BG Circle
+        if (self->playerID == SAVESEL_KNUX && self->flag) {
+            SetRenderVertexColor(0, 128, 0);
+            if (usePhysicalControls) {
+                RenderImage(self->knuxX, self->knuxY, 8.0, 0.325, 0.325, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+            }
+            else {
+                RenderImage(self->knuxX, self->knuxY, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+            }
+        }
+        else {
+            SetRenderVertexColor(0, 144, 0);
+            RenderImage(self->knuxX, self->knuxY, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+        }
+        
+        // Character Image
+        if (saveGame->knuxUnlocked)
+            SetRenderVertexColor(0xFF, 0xFF, 0xFF);
+        else
+            SetRenderVertexColor(0, 0, 0);
+        RenderImage(self->knuxX, self->knuxY + 4.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 0.0, 256.0, 0xFF, self->texturePlayerSel);
+        
+        // Text
+        if (saveGame->knuxUnlocked && (playerCount >= 3)) {
+            if (self->playerID == SAVESEL_KNUX && self->flag)
+                SetRenderVertexColor(0xFF, 0xFF, 0x40);
+            else
+                SetRenderVertexColor(0xFF, 0xFF, 0xFF);
+        }
+        else {
+            SetRenderVertexColor(0xA0, 0xA0, 0xA0);
+        }
+        RenderText(self->textKnux, FONT_TEXT, self->knuxX + self->knuxTextX, self->knuxY - 50.0, 8.0, 0.2, 0xFF);
     }
-
-    if (saveGame->knuxUnlocked)
-        SetRenderVertexColor(0xFF, 0xFF, 0xFF);
-    else
-        SetRenderVertexColor(0, 0, 0);
-    RenderImage(88.0, 32.0, 8.0, 0.3, 0.3, 128.0, 128.0, 256.0, 256.0, 0.0, 256.0, 0xFF, self->texturePlayerSel);
-
-    if (saveGame->tailsUnlocked) {
+    
+    
+    // Sonic & Tails
+    if (saveGame->tailsUnlocked && (playerCount >= 4)) {
         if (self->playerID == SAVESEL_ST && self->flag) {
             SetRenderVertexColor(255, 64, 0);
-            RenderImage(-88.0, -56.0, 8.0, 0.135, 0.135, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
-            RenderRect(-96.0, -54.0, 8.0, 16.0, 4.0, 0xFF, 255, 0x40, 0xFF);
-            RenderRect(-90.0, -48.0, 8.0, 4.0, 16.0, 0xFF, 255, 0x40, 0xFF);
-            RenderRect(-36.0, -54.0, 8.0, 10.0, 4.0, 0xFF, 255, 0x40, 0xFF);
-            RenderRect(-52.0, -54.0, 8.0, 10.0, 4.0, 0xFF, 255, 0x40, 0xFF);
-            RenderRect(-68.0, -54.0, 8.0, 10.0, 4.0, 0xFF, 255, 0x40, 0xFF);
-            RenderRect(-90.0, -26.0, 8.0, 4.0, 10.0, 0xFF, 255, 0x40, 0xFF);
+            RenderImage(-88.0, -60.0, 8.0, 0.135, 0.135, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+            RenderRect(-96.0, -58.0, 8.0, 16.0, 4.0, 0xFF, 0xFF, 0x40, 0xFF);
+            RenderRect(-90.0, -52.0, 8.0, 4.0, 16.0, 0xFF, 0xFF, 0x40, 0xFF);
+            RenderRect(-36.0, -58.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0x40, 0xFF);
+            RenderRect(-52.0, -58.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0x40, 0xFF);
+            RenderRect(-68.0, -58.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0x40, 0xFF);
+            RenderRect(-90.0, -30.0, 8.0, 4.0, 10.0, 0xFF, 0xFF, 0x40, 0xFF);
         }
         else {
             SetRenderVertexColor(255, 0, 0);
-            RenderImage(-88.0, -56.0, 8.0, 0.125, 0.125, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
-            RenderRect(-96.0, -54.0, 8.0, 16.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
-            RenderRect(-90.0, -48.0, 8.0, 4.0, 16.0, 0xFF, 0xFF, 0xFF, 0xFF);
-            RenderRect(-36.0, -54.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
-            RenderRect(-52.0, -54.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
-            RenderRect(-68.0, -54.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
-            RenderRect(-90.0, -26.0, 8.0, 4.0, 10.0, 0xFF, 0xFF, 0xFF, 0xFF);
+            RenderImage(-88.0, -60.0, 8.0, 0.125, 0.125, 128.0, 128.0, 256.0, 256.0, 256.0, 256.0, 0xFF, self->texturePlayerSel);
+            RenderRect(-96.0, -58.0, 8.0, 16.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
+            RenderRect(-90.0, -52.0, 8.0, 4.0, 16.0, 0xFF, 0xFF, 0xFF, 0xFF);
+            RenderRect(-36.0, -58.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
+            RenderRect(-52.0, -58.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
+            RenderRect(-68.0, -58.0, 8.0, 10.0, 4.0, 0xFF, 0xFF, 0xFF, 0xFF);
+            RenderRect(-90.0, -30.0, 8.0, 4.0, 10.0, 0xFF, 0xFF, 0xFF, 0xFF);
         }
     }
-    if ((self->playerID == SAVESEL_SONIC || self->playerID == SAVESEL_ST) && self->flag)
-        SetRenderVertexColor(0xFF, 0xFF, 0x40);
-    else
-        SetRenderVertexColor(0xFF, 0xFF, 0xFF);
-    RenderText(self->textSonic, FONT_TEXT, self->sonicX, -22.0, 8.0, 0.2, 255);
-
-    if (saveGame->tailsUnlocked) {
-        if ((self->playerID == SAVESEL_TAILS || self->playerID == SAVESEL_ST) && self->flag)
-            SetRenderVertexColor(0xFF, 0xFF, 0x40);
-        else
-            SetRenderVertexColor(0xFF, 0xFF, 0xFF);
-    }
-    else {
-        SetRenderVertexColor(0xA0, 0xA0, 0xA0);
-    }
-    RenderText(self->textTails, FONT_TEXT, self->tailsX, -64.0, 8.0, 0.2, 0xFF);
-    if (saveGame->knuxUnlocked) {
-        if (self->playerID == SAVESEL_KNUX && self->flag)
-            SetRenderVertexColor(0xFF, 0xFF, 0x40);
-        else
-            SetRenderVertexColor(0xFF, 0xFF, 0xFF);
-    }
-    else {
-        SetRenderVertexColor(0xA0, 0xA0, 0xA0);
-    }
-    RenderText(self->textKnux, FONT_TEXT, self->knuxX, -22.0, 8.0, 0.2, 0xFF);
-
+    
+    
     NewRenderState();
     SetRenderMatrix(NULL);
+    
+    
+    // Back button
     SetRenderVertexColor(0xFF, 0xFF, 0xFF);
     if (self->backPressed)
         RenderImage(128.0, -92.0, 160.0, 0.3, 0.3, 64.0, 64.0, 128.0, 128.0, 128.0, 128.0, self->alpha, self->textureArrows);

@@ -113,12 +113,14 @@ void AboutScreen_Main(void *objPtr)
                 else {
                     if (keyPress[0].up) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->selectedButton--;
                         if (self->selectedButton < 0)
                             self->selectedButton = 1;
                     }
                     else if (keyPress[0].down) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->selectedButton++;
                         if (self->selectedButton >= 2)
                             self->selectedButton = 0;
@@ -129,6 +131,7 @@ void AboutScreen_Main(void *objPtr)
 
                     if (keyPress[0].start || keyPress[0].A) {
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[self->selectedButton]->state = 2;
                         self->state                                = ABOUT_STATE_ACTION;
                     }
@@ -164,6 +167,7 @@ void AboutScreen_Main(void *objPtr)
                     for (int i = 0; i < ABOUT_BTN_COUNT; ++i) {
                         if (self->buttons[i]->state == 1) {
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                             self->buttons[i]->state = 2;
                             self->selectedButton    = i;
                             self->state             = ABOUT_STATE_ACTION;

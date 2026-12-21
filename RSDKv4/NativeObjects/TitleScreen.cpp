@@ -304,6 +304,7 @@ void TitleScreen_Main(void *objPtr)
                     if (keyPress[0].start || touches > 0 || keyPress[0].A) {
                         if (!self->selectionDisabled) {
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                             StopMusic(true);
                             self->labelPtr->state = TEXTLABEL_STATE_BLINK_FAST;
                             self->introRectAlpha  = 0.0;

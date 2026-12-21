@@ -7,7 +7,7 @@
 
 extern bool endLine;
 void PrintLog(const char *msg, ...);
-void PrintLog(const ushort *msg);   
+void PrintLog(const ushort *msg);
 
 enum DevMenuMenus {
     DEVMENU_MAIN,

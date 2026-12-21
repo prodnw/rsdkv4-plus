@@ -1770,6 +1770,7 @@ void SetWindowScaleMode(int *mode, int *unused)
         return;
 
     Engine.scalingMode = *mode;
+    UpdateScaleMode();
 }
 
 void SetWindowFullScreen(int *fullscreen, int *unused)

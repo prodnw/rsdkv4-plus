@@ -274,7 +274,7 @@ void TimeAttack_Create(void *objPtr)
         self->zoneButtons[7]->unlocked = false;
         if (zone > (timeAttack_ActCount * 6) + 1) { // if listPos == complete
             if (zone < 0x80){
-                self->zoneButtons[6]->unlocked = true;
+                self->zoneButtons[7]->unlocked = true;
             }
         }
     }
@@ -383,6 +383,7 @@ void TimeAttack_Main(void *objPtr)
                     for (int i = 0; i < (timeAttack_ZoneCount + timeAttack_ExZoneCount); ++i) {
                         if (self->zoneButtons[i]->state == ZONEBUTTON_STATE_SELECTED) {
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                             self->zoneButtons[i]->state = ZONEBUTTON_STATE_FLASHING;
                             self->zoneID                = i;
                             self->state                 = TIMEATTACK_STATE_ACTION;
@@ -392,6 +393,7 @@ void TimeAttack_Main(void *objPtr)
                     if (self->pagePrevPressed && canPrev) {
                         self->pagePrevPressed = false;
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->state = TIMEATTACK_STATE_PAGECHANGE;
                         self->pageID--;
                         self->zoneButtonVel = -72.0f - (720.0f * self->pageID);
@@ -400,6 +402,7 @@ void TimeAttack_Main(void *objPtr)
                     if (self->pageNextPressed && canNext) {
                         self->pageNextPressed = false;
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->state = TIMEATTACK_STATE_PAGECHANGE;
                         self->pageID++;
                         self->zoneButtonVel    = -72.0f - (720.0f * self->pageID);
@@ -442,6 +445,7 @@ void TimeAttack_Main(void *objPtr)
                     if (self->selectionEnabled) {
                         if ((self->lastTouchX - touchXF[0]) < -16.0f && canPrev) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->state = TIMEATTACK_STATE_PAGECHANGE;
                             self->pageID--;
                             self->zoneButtonVel    = -72.0f - (720.0f * self->pageID);
@@ -453,6 +457,7 @@ void TimeAttack_Main(void *objPtr)
                         }
                         else if ((self->lastTouchX - touchXF[0]) > 16.0f && canNext) {
                             PlaySfxByName("Menu Move", false);
+                            PlaySfxByName("Menu Button", false);
                             self->state = TIMEATTACK_STATE_PAGECHANGE;
                             self->pageID++;
                             self->zoneButtonVel    = -72.0f - (720.0f * self->pageID);
@@ -490,6 +495,7 @@ void TimeAttack_Main(void *objPtr)
                 else {
                     if (keyPress[0].left && self->zoneID > 0) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->zoneID--;
                         if (self->zoneID < (self->pageID * 3) && self->zoneID > 0) {
                             self->pageID--;
@@ -501,6 +507,7 @@ void TimeAttack_Main(void *objPtr)
                     }
                     else if (keyPress[0].right && self->zoneID < (timeAttack_ZoneCount + timeAttack_ExZoneCount) - 1) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         ++self->zoneID;
                         if (self->zoneID >= ((self->pageID + 1) * 3)) {
                             self->pageID++;
@@ -517,6 +524,7 @@ void TimeAttack_Main(void *objPtr)
                         self->zoneButtons[self->zoneID]->state = ZONEBUTTON_STATE_SELECTED;
                         if (self->zoneButtons[self->zoneID]->unlocked && (keyPress[0].start || keyPress[0].A)) {
                             PlaySfxByName("Menu Select", false);
+                            PlaySfxByName("Select", false);
                             self->zoneButtons[self->zoneID]->state = ZONEBUTTON_STATE_FLASHING;
                             self->state                            = TIMEATTACK_STATE_ACTION;
                         }

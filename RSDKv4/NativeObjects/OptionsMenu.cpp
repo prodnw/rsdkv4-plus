@@ -87,12 +87,14 @@ void OptionsMenu_Main(void *objPtr)
                 else {
                     if (keyPress[0].up) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->selectedButton--;
                         if (self->selectedButton < 0)
                             self->selectedButton = OPTIONSMENU_BUTTON_COUNT - 1;
                     }
                     else if (keyPress[0].down) {
                         PlaySfxByName("Menu Move", false);
+                        PlaySfxByName("Menu Button", false);
                         self->selectedButton++;
                         if (self->selectedButton >= OPTIONSMENU_BUTTON_COUNT)
                             self->selectedButton = 0;
@@ -102,6 +104,7 @@ void OptionsMenu_Main(void *objPtr)
 
                     if (self->buttons[self->selectedButton]->g > 0x80 && (keyPress[0].start || keyPress[0].A)) {
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[self->selectedButton]->state = SUBMENUBUTTON_STATE_FLASHING2;
                         self->buttons[self->selectedButton]->b     = 0xFF;
                         self->state                                = OPTIONSMENU_STATE_ACTION;
@@ -125,6 +128,7 @@ void OptionsMenu_Main(void *objPtr)
                     else if (!self->buttons[i]->b) {
                         self->selectedButton = i;
                         PlaySfxByName("Menu Select", false);
+                        PlaySfxByName("Select", false);
                         self->buttons[i]->state = SUBMENUBUTTON_STATE_FLASHING2;
                         self->buttons[i]->b     = 0xFF;
                         self->state             = OPTIONSMENU_STATE_ACTION;
