@@ -94,6 +94,7 @@ extern GLuint videoBuffer;
 #endif
 
 int InitRenderDevice();
+void UpdateScaleMode();
 void FlipScreen();
 void FlipScreenVideo();
 void RenderFromRetroBuffer();

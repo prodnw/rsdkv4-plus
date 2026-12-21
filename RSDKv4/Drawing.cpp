@@ -141,6 +141,8 @@ int InitRenderDevice()
         PrintLog("ERROR: failed to create screen buffer HQ!\nerror msg: %s", SDL_GetError());
         return 0;
     }
+
+    UpdateScaleMode();
 #endif
 #endif
 
@@ -307,6 +309,23 @@ int InitRenderDevice()
 
     return 1;
 }
+
+void UpdateScaleMode()
+{
+#if RETRO_SOFTWARE_RENDER && !RETRO_USING_OPENGL
+#if RETRO_USING_SDL2
+    bool useScaleMode = Engine.scalingMode == 0 || Engine.scalingMode == 1 || Engine.scalingMode == 2;
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, useScaleMode ? "nearest" : "linear");
+    if (Engine.screenBuffer) {
+        SDL_SetTextureScaleMode(Engine.screenBuffer, useScaleMode ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+    }
+    if (Engine.screenBuffer2x) {
+        SDL_SetTextureScaleMode(Engine.screenBuffer2x, useScaleMode ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+    }
+#endif
+#endif
+}
+
 void FlipScreen()
 {
 #if !RETRO_USE_ORIGINAL_CODE
@@ -347,15 +366,6 @@ void FlipScreen()
     SDL_Rect *destScreenPos = NULL;
     SDL_Rect destScreenPos_scaled, destScreenPosRect;
     SDL_Texture *texTarget = NULL;
-
-    bool useScaleMode = Engine.scalingMode == 0 || Engine.scalingMode == 1 || Engine.scalingMode == 2;
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, useScaleMode ? "nearest" : "linear");
-    if (Engine.screenBuffer) {
-        SDL_SetTextureScaleMode(Engine.screenBuffer, useScaleMode ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
-    }
-    if (Engine.screenBuffer2x) {
-        SDL_SetTextureScaleMode(Engine.screenBuffer2x, useScaleMode ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
-    }
 
     switch (Engine.scalingMode) {
         // reset to default if value is invalid.
