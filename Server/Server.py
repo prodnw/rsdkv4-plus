@@ -8,7 +8,7 @@ from typing import NamedTuple, Set, Tuple
 from enum import IntEnum
 from datetime import datetime
 
-DATASIZE = 0x1000
+DATASIZE = 0x1300
 CODES: Set[int] = set()
 printmode = 1
 

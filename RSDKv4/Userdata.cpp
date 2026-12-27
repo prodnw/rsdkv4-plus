@@ -1462,7 +1462,9 @@ void SendEntity(int *entityID, int *verify)
 {
     if (!sendCounter) {
         multiplayerDataOUT.type = 1;
+#if RETRO_USE_NETWORKING
         memcpy(multiplayerDataOUT.data, &objectEntityList[*entityID], sizeof(Entity));
+#endif
         if (Engine.onlineActive) {
 #if RETRO_USE_NETWORKING
             SendData(*verify);
@@ -1492,12 +1494,16 @@ void ReceiveEntity(int *entityID, int *incrementPos)
         // receiveReady = false;
         if (*incrementPos == 1) {
             if (multiplayerDataIN.type == 1) {
+#if RETRO_USE_NETWORKING
                 memcpy(&objectEntityList[*entityID], multiplayerDataIN.data, sizeof(Entity));
+#endif
             }
             multiplayerDataIN.type = 0;
         }
         else {
+#if RETRO_USE_NETWORKING
             memcpy(&objectEntityList[*entityID], multiplayerDataIN.data, sizeof(Entity));
+#endif
         }
     }
 }
@@ -1539,7 +1545,9 @@ void Receive2PVSData(MultiplayerData *data)
         case 0: matchValueData[matchValueWritePos++] = data->data[0]; break;
         case 1:
             multiplayerDataIN.type = 1;
+#if RETRO_USE_NETWORKING
             memcpy(multiplayerDataIN.data, data->data, sizeof(Entity));
+#endif
             break;
         case 2: globalVariables[data->data[0]] = data->data[1]; break;
     }

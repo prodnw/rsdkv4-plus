@@ -22,6 +22,15 @@ struct TypeGroupList {
     int listSize;
 };
 
+// If adding more entries to the Entity struct
+// Make sure it fits the PACKET_SIZE defined in Networking.hpp, and DATASIZE defined in Server/Server.py, minus 16
+// If it doesnt, you can simply make the numbers larger (but they MUST match)
+
+// As of writing, the entity struct is
+// int((16+64)*8) + ushort((1)*2) + byte(26+5) + char(16*256) = 0x12A1 bytes large
+// Which, as of writing, fits into the current size of PACKET_SIZE/DATASIZE (0x1300 - 16)
+// I fear making this number larger will increase latency, so try to not bump the number up more than necessary
+// - Kotas
 struct Entity {
     int xpos;
     int ypos;
